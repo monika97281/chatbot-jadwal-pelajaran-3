@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatbot Jadwal Pink</title>
+
+<style>
+
+body{
+    background:#ffd6e7;
+    font-family:Arial;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    color:white;
+}
+
+.container{
+    width:420px;
+    height:650px;
+    background:#ffb6d5;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 0 20px rgba(255,20,147,0.5);
+    display:flex;
+    flex-direction:column;
+}
+
+.header{
+    background:#ff1493;
+    padding:20px;
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+}
+
+.chatbox{
+    flex:1;
+    padding:15px;
+    overflow-y:auto;
+}
+
+.message{
+    padding:12px;
+    border-radius:12px;
+    margin-bottom:10px;
+    max-width:80%;
+    line-height:1.6;
+}
+
+.bot{
+    background:#ff69b4;
+}
+
+.user{
+    background:#ff1493;
+    margin-left:auto;
+}
+
+.input-area{
+    display:flex;
+    padding:10px;
+    background:#ffc0cb;
+}
+
+input{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    outline:none;
+}
+
+button{
+    margin-left:10px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#ff1493;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    background:#db0f7c;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="header">
+💖 Chatbot Jadwal
+</div>
+
+<div class="chatbox" id="chatbox">
+
+<div class="message bot">
+Halo cantik 👋<br>
+Ada yang bisa dibantu? 💖<br><br>
+
+Contoh pertanyaan:<br>
+- jadwal hari ini apa<br>
+- matematika hari apa<br>
+- fisika jam keberapa<br>
+- hari selasa jam ke 3 mapel apa<br>
+- jadwal kamis
+</div>
+
+</div>
+
+<div class="input-area">
+<input type="text" id="input" placeholder="Tulis pertanyaan...">
+<button onclick="sendMessage()">Kirim</button>
+</div>
+
+</div>
+
+<script>
+
+const jadwal = {
+
+    senin:[
+        {mapel:"Matematika", jam:"1-2"},
+        {mapel:"Kimia", jam:"3-4"},
+        {mapel:"Biologi", jam:"5-6"},
+        {mapel:"Sosiologi", jam:"7-8"}
+    ],
+
+    selasa:[
+        {mapel:"Agama", jam:"1-2"},
+        {mapel:"Informatika", jam:"3-4"},
+        {mapel:"Fisika", jam:"5-6"},
+        {mapel:"Ekonomi", jam:"7-8"}
+    ],
+
+    rabu:[
+        {mapel:"KKA", jam:"1-2"},
+        {mapel:"Bahasa Inggris", jam:"3-4"},
+        {mapel:"Bahasa Indonesia", jam:"5-6"}
+    ],
+
+    kamis:[
+        {mapel:"PKN", jam:"1-2"},
+        {mapel:"Olahraga", jam:"3-4"},
+        {mapel:"Sejarah", jam:"5-6"},
+        {mapel:"Seni", jam:"7-8"},
+        {mapel:"Bahasa Jawa", jam:"9-10"}
+    ],
+
+    jumat:[
+        {mapel:"Geografi", jam:"1-2"}
+    ]
+
+};
+
+function sendMessage(){
+
+    let input = document.getElementById("input");
+
+    let text = input.value.toLowerCase();
+
+    if(text.trim() === "") return;
+
+    let chatbox = document.getElementById("chatbox");
+
+    // USER MESSAGE
+    let userMsg = document.createElement("div");
+
+    userMsg.className = "message user";
+
+    userMsg.innerHTML = text;
+
+    chatbox.appendChild(userMsg);
+
+    // BOT MESSAGE
+    let botMsg = document.createElement("div");
+
+    botMsg.className = "message bot";
+
+    let reply = "Maaf aku belum mengerti 😅";
+
+    // JADWAL PER HARI
+    for(let hari in jadwal){
+
+        if(text.includes(hari)){
+
+            reply = `📅 Jadwal ${hari.toUpperCase()}<br><br>`;
+
+            jadwal[hari].forEach((item,index)=>{
+
+                reply += `
+                ${index+1}. ${item.mapel} (Jam ${item.jam})<br>
+                `;
+
+            });
+
+        }
+
+    }
+
+    // MAPEL HARI APA
+    for(let hari in jadwal){
+
+        jadwal[hari].forEach(function(item){
+
+            if(
+                text.includes(item.mapel.toLowerCase()) &&
+                text.includes("hari apa")
+            ){
+
+                reply = `
+                📚 ${item.mapel}<br><br>
+                Ada di hari:
+                <b>${hari.toUpperCase()}</b>
+                `;
+
+            }
+
+        });
+
+    }
+
+    // MAPEL JAM BERAPA
+    for(let hari in jadwal){
+
+        jadwal[hari].forEach(function(item){
+
+            if(
+                text.includes(item.mapel.toLowerCase()) &&
+                text.includes("jam")
+            ){
+
+                reply = `
+                ⏰ ${item.mapel}<br><br>
+                Hari ${hari}<br>
+                Jam ke ${item.jam}
+                `;
+
+            }
+
+        });
+
+    }
+
+    // CEK HARI + JAM
+    for(let hari in jadwal){
+
+        if(
+            text.includes(hari) &&
+            text.includes("jam")
+        ){
+
+            let angka = text.match(/\d+/);
+
+            if(angka){
+
+                let jamCari = parseInt(angka[0]);
+
+                jadwal[hari].forEach(function(item){
+
+                    let pecah = item.jam.split("-");
+
+                    let awal = parseInt(pecah[0]);
+
+                    let akhir = parseInt(pecah[1]);
+
+                    if(
+                        jamCari >= awal &&
+                        jamCari <= akhir
+                    ){
+
+                        reply = `
+                        📖 Hari ${hari.toUpperCase()}<br><br>
+
+                        Jam ke ${jamCari}:<br>
+                        <b>${item.mapel}</b>
+                        `;
+
+                    }
+
+                });
+
+            }
+
+        }
+
+    }
+
+    // HARI INI
+    if(text.includes("hari ini")){
+
+        const hariIni = new Date().getDay();
+
+        const namaHari = [
+            "minggu",
+            "senin",
+            "selasa",
+            "rabu",
+            "kamis",
+            "jumat",
+            "sabtu"
+        ];
+
+        let hari = namaHari[hariIni];
+
+        if(jadwal[hari]){
+
+            reply = `📅 Jadwal Hari Ini (${hari.toUpperCase()})<br><br>`;
+
+            jadwal[hari].forEach((item,index)=>{
+
+                reply += `
+                ${index+1}. ${item.mapel} (Jam ${item.jam})<br>
+                `;
+
+            });
+
+        }else{
+
+            reply = "Hari ini libur 🎉";
+
+        }
+
+    }
+
+    // SAPAAN
+    if(text.includes("halo")){
+
+        reply = "Halo juga cantik 💖";
+
+    }
+
+    setTimeout(() => {
+
+        botMsg.innerHTML = reply;
+
+        chatbox.appendChild(botMsg);
+
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+    },500);
+
+    input.value = "";
+
+}
+
+</script>
+
+</body>
+</html>
